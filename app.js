@@ -270,10 +270,18 @@
     }
   });
 
-  /* ---------- Service Worker 登録 ---------- */
+  /* ---------- Service Worker 登録（新版を検知したら自動リロード） ---------- */
   if ('serviceWorker' in navigator) {
+    let refreshing = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (refreshing) return;
+      refreshing = true;
+      location.reload(); // 新しいSWが有効化されたら最新アセットで読み直す
+    });
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('sw.js').catch(() => {});
+      navigator.serviceWorker.register('sw.js').then(reg => {
+        reg.update(); // 起動のたびに更新チェック
+      }).catch(() => {});
     });
   }
 })();

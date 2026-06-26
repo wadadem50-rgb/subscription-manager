@@ -1,5 +1,5 @@
 /* Service Worker：アプリシェルをキャッシュしオフライン動作させる */
-const CACHE = 'subs-cache-v2';
+const CACHE = 'subs-cache-v3';
 const ASSETS = [
   './',
   './index.html',
@@ -26,21 +26,19 @@ self.addEventListener('activate', (e) => {
   );
 });
 
-// アプリシェルはキャッシュ優先（オフライン即起動）。データはIndexedDBなのでネット不要。
+// ネットワーク優先：オンライン時は常に最新を取得しキャッシュ更新、オフライン時のみキャッシュを返す。
+// （更新がすぐ反映される。データはIndexedDBなので通信不要で動作する）
 self.addEventListener('fetch', (e) => {
   const req = e.request;
   if (req.method !== 'GET') return;
+  if (new URL(req.url).origin !== self.location.origin) return; // 外部リソースは介入しない
   e.respondWith(
-    caches.match(req).then(cached => {
-      if (cached) return cached;
-      return fetch(req).then(res => {
-        // 同一オリジンの取得はキャッシュへ追加
-        if (res.ok && new URL(req.url).origin === self.location.origin) {
-          const copy = res.clone();
-          caches.open(CACHE).then(c => c.put(req, copy));
-        }
-        return res;
-      }).catch(() => cached);
-    })
+    fetch(req).then(res => {
+      if (res && res.ok) {
+        const copy = res.clone();
+        caches.open(CACHE).then(c => c.put(req, copy));
+      }
+      return res;
+    }).catch(() => caches.match(req))
   );
 });
