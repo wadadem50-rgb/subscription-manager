@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>サブスク管理</title>
+
+  <!-- PWA -->
+  <link rel="manifest" href="manifest.webmanifest" />
+  <meta name="theme-color" content="#0d9488" />
+
+  <!-- iOS ホーム画面追加 / 全画面起動 -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="サブスク" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app">
+    <!-- サマリー -->
+    <header class="summary">
+      <div class="summary-card">
+        <div class="summary-item">
+          <span class="summary-label">月額合計</span>
+          <span class="summary-value" id="monthly-total">¥0</span>
+        </div>
+        <div class="summary-divider"></div>
+        <div class="summary-item">
+          <span class="summary-label">年額合計</span>
+          <span class="summary-value secondary" id="yearly-total">¥0</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- ツールバー -->
+    <div class="toolbar">
+      <label class="sort-control">
+        並び替え
+        <select id="sort-select">
+          <option value="date">次回請求日順</option>
+          <option value="amount">金額順</option>
+        </select>
+      </label>
+      <button class="btn-ghost" id="export-btn" type="button" title="CSVバックアップ">⬇ CSV</button>
+    </div>
+
+    <!-- 一覧 -->
+    <main>
+      <ul class="sub-list" id="sub-list"></ul>
+      <p class="empty-state" id="empty-state" hidden>
+        まだサブスクが登録されていません。<br />右下の「＋」から追加してください。
+      </p>
+    </main>
+
+    <!-- 追加ボタン -->
+    <button class="fab" id="add-btn" type="button" aria-label="サブスクを追加">＋</button>
+  </div>
+
+  <!-- 追加・編集フォーム -->
+  <div class="modal-backdrop" id="modal-backdrop" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <h2 id="modal-title">サブスクを追加</h2>
+      <form id="sub-form">
+        <input type="hidden" id="field-id" />
+
+        <label class="field">
+          <span>サービス名 <em>*</em></span>
+          <input type="text" id="field-name" required placeholder="例：Netflix" autocomplete="off" />
+        </label>
+
+        <label class="field">
+          <span>金額（税込・円） <em>*</em></span>
+          <input type="number" id="field-amount" required min="0" step="1" inputmode="numeric" placeholder="例：1490" />
+        </label>
+
+        <label class="field">
+          <span>請求サイクル</span>
+          <select id="field-cycle">
+            <option value="monthly">月額</option>
+            <option value="yearly">年額</option>
+          </select>
+        </label>
+
+        <label class="field">
+          <span>次回請求日 <em>*</em></span>
+          <input type="date" id="field-date" required />
+        </label>
+
+        <label class="field">
+          <span>支払い方法（任意）</span>
+          <input type="text" id="field-method" placeholder="例：楽天カード" autocomplete="off" />
+        </label>
+
+        <label class="field">
+          <span>メモ（任意）</span>
+          <textarea id="field-memo" rows="2" placeholder=""></textarea>
+        </label>
+
+        <div class="modal-actions">
+          <button type="button" class="btn-danger" id="delete-btn" hidden>削除</button>
+          <span class="spacer"></span>
+          <button type="button" class="btn-ghost" id="cancel-btn">キャンセル</button>
+          <button type="submit" class="btn-primary">保存</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="db.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
