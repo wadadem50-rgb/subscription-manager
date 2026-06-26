@@ -16,6 +16,9 @@
 
 * { box-sizing: border-box; }
 
+/* hidden属性は常に最優先で非表示（.modal-backdrop等のdisplay指定に負けないように） */
+[hidden] { display: none !important; }
+
 html, body {
   margin: 0;
   padding: 0;
