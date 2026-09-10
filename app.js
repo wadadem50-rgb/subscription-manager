@@ -33,6 +33,7 @@
     const d = new Date(date);
     const day = d.getDate();
     if (cycle === 'yearly') d.setFullYear(d.getFullYear() + 1);
+    else if (cycle === 'quarterly') d.setMonth(d.getMonth() + 3);
     else d.setMonth(d.getMonth() + 1);
     if (d.getDate() < day) d.setDate(0); // オーバーフローしたら前月末へ
     return d;
@@ -64,12 +65,14 @@
   }
 
   /* ---------- サマリー計算 ---------- */
+  // 月額換算（年額は/12、3か月ごとは/3）
+  function monthlyOf(s) {
+    const amt = Number(s.amount) || 0;
+    return s.cycle === 'yearly' ? amt / 12 : s.cycle === 'quarterly' ? amt / 3 : amt;
+  }
   function computeTotals() {
     let monthly = 0;
-    for (const s of subs) {
-      const amt = Number(s.amount) || 0;
-      monthly += s.cycle === 'yearly' ? amt / 12 : amt;
-    }
+    for (const s of subs) monthly += monthlyOf(s);
     return { monthly: Math.round(monthly), yearly: Math.round(monthly * 12) };
   }
   function yen(n) {
@@ -81,7 +84,6 @@
     const arr = subs.slice();
     if (sortKey === 'amount') {
       // 月額換算で比較（高い順）
-      const monthlyOf = s => (s.cycle === 'yearly' ? s.amount / 12 : Number(s.amount)) || 0;
       arr.sort((a, b) => monthlyOf(b) - monthlyOf(a));
     } else {
       arr.sort((a, b) => a.nextBillingDate.localeCompare(b.nextBillingDate));
@@ -146,7 +148,7 @@
       num.textContent = yen(s.amount);
       const cyc = document.createElement('span');
       cyc.className = 'cycle';
-      cyc.textContent = s.cycle === 'yearly' ? '年額' : '月額';
+      cyc.textContent = s.cycle === 'yearly' ? '年額' : s.cycle === 'quarterly' ? '3か月ごと' : '月額';
       amount.append(num, cyc);
 
       li.append(check, body, amount);

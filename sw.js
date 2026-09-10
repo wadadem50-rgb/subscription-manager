@@ -1,5 +1,5 @@
 /* Service Worker：アプリシェルをキャッシュしオフライン動作させる */
-const CACHE = 'subs-cache-v4';
+const CACHE = 'subs-cache-v5';
 const ASSETS = [
   './',
   './index.html',
