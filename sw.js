@@ -1,10 +1,11 @@
 /* Service Worker：アプリシェルをキャッシュしオフライン動作させる */
-const CACHE = 'subs-cache-v3';
+const CACHE = 'subs-cache-v4';
 const ASSETS = [
   './',
   './index.html',
   './styles.css',
   './db.js',
+  './sync.js',
   './app.js',
   './manifest.webmanifest',
   './icons/icon-192.png',

@@ -1,0 +1,9 @@
+# サブスク管理 同期API。sslip.io のホスト名で Let's Encrypt / ZeroSSL の証明書を自動取得
+133-117-77-97.sslip.io {
+	handle /api/* {
+		reverse_proxy 127.0.0.1:8787
+	}
+	handle {
+		respond "ok" 200
+	}
+}

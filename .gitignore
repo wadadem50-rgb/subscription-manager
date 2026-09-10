@@ -1,0 +1,6 @@
+server/.sync_code
+server/data.json
+server/data.json.tmp
+server/backup*
+server/*.csv
+.DS_Store

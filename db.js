@@ -53,5 +53,8 @@ const DB = (() => {
     remove(id) {
       return tx('readwrite', store => reqToPromise(store.delete(id)));
     },
+    replaceAll(subs) {
+      return tx('readwrite', store => { store.clear(); subs.forEach(s => store.put(s)); });
+    },
   };
 })();

@@ -60,7 +60,7 @@
         updated.push(s);
       }
     }
-    if (updated.length) await DB.bulkPut(updated);
+    if (updated.length) { await DB.bulkPut(updated); Sync.markDirty(); Sync.push(subs); }
   }
 
   /* ---------- サマリー計算 ---------- */
@@ -160,6 +160,7 @@
     s.paid = paid;
     await DB.put(s);
     render();
+    Sync.markDirty(); Sync.push(subs);
   }
 
   /* ---------- フォーム ---------- */
@@ -209,6 +210,7 @@
     else subs.push(sub);
     closeForm();
     render();
+    Sync.markDirty(); Sync.push(subs);
   });
 
   deleteBtn.addEventListener('click', async () => {
@@ -219,6 +221,7 @@
     subs = subs.filter(x => x.id !== id);
     closeForm();
     render();
+    Sync.markDirty(); Sync.push(subs);
   });
 
   document.getElementById('cancel-btn').addEventListener('click', closeForm);
@@ -254,12 +257,26 @@
   });
 
   async function init() {
+    Sync.init({
+      statusEl: document.getElementById('sync-status'),
+      onRemoteChange: async () => { subs = await DB.getAll(); render(); },
+    });
     subs = await DB.getAll();
     await applyAutoReset();           // 起動時に自動リセット判定
     subs = await DB.getAll();         // リセット結果を反映
     render();
+    await Sync.pull();                // 他の端末の変更を取り込む
   }
   init();
+
+  /* 同期コードの設定（右上の「同期」ボタン） */
+  document.getElementById('sync-btn').addEventListener('click', async () => {
+    const cur = Sync.code();
+    const c = prompt('同期コード（Macの画面に表示されている16文字）を入力。空にすると同期を止めます', cur);
+    if (c === null) return;
+    Sync.setCode(c);
+    if (c.trim()) await Sync.pull();
+  });
 
   // 復帰時（バックグラウンドから戻った時）にも再判定
   document.addEventListener('visibilitychange', async () => {
@@ -267,6 +284,7 @@
       await applyAutoReset();
       subs = await DB.getAll();
       render();
+      await Sync.pull();
     }
   });
 

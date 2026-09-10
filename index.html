@@ -44,8 +44,10 @@
           <option value="amount">金額順</option>
         </select>
       </label>
+      <button class="btn-ghost" id="sync-btn" type="button" title="他の端末と同期">⇄ 同期</button>
       <button class="btn-ghost" id="export-btn" type="button" title="CSVバックアップ">⬇ CSV</button>
     </div>
+    <p class="sync-status" id="sync-status"></p>
 
     <!-- 一覧 -->
     <main>
@@ -110,6 +112,7 @@
   </div>
 
   <script src="db.js"></script>
+  <script src="sync.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
